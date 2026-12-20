@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Route Finder</title>
+
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="header">
+    <div>
+        <h1>Smart Route Finder</h1>
+        <p>Graph Based Navigation System</p>
+    </div>
+
+    <span class="status">Route Planning</span>
+</header>
+
+<main class="layout">
+
+    <aside class="sidebar">
+
+        <h2>Rota planlama</h2>
+
+        <p class="description">
+            İki konum seçerek güzergâhı hesaplayın.
+        </p>
+
+        <label for="start">Başlangıç noktası</label>
+
+        <select id="start">
+            <option value="Istanbul">İstanbul</option>
+            <option value="Ankara">Ankara</option>
+            <option value="Bursa">Bursa</option>
+            <option value="Eskisehir">Eskişehir</option>
+            <option value="Izmir">İzmir</option>
+            <option value="Kocaeli">Kocaeli</option>
+        </select>
+
+        <label for="end">Hedef noktası</label>
+
+        <select id="end">
+            <option value="Ankara">Ankara</option>
+            <option value="Istanbul">İstanbul</option>
+            <option value="Bursa">Bursa</option>
+            <option value="Eskisehir">Eskişehir</option>
+            <option value="Izmir">İzmir</option>
+            <option value="Kocaeli">Kocaeli</option>
+        </select>
+
+        <label for="algorithm">Algoritma</label>
+
+        <select id="algorithm">
+            <option value="dijkstra">Dijkstra - En kısa mesafe</option>
+            <option value="bfs">BFS - Genişlik öncelikli</option>
+            <option value="dfs">DFS - Derinlik öncelikli</option>
+        </select>
+
+        <button id="findRoute">Rotayı hesapla</button>
+
+        <div class="result">
+            <h3>Rota sonucu</h3>
+
+            <div id="result">
+                Henüz rota hesaplanmadı.
+            </div>
+        </div>
+
+        <div class="legend">
+            <div>
+                <span class="dot start-dot"></span>
+                Başlangıç
+            </div>
+
+            <div>
+                <span class="dot end-dot"></span>
+                Hedef
+            </div>
+
+            <div>
+                <span class="line"></span>
+                Hesaplanan rota
+            </div>
+        </div>
+
+    </aside>
+
+    <section class="map-area">
+
+        <div class="map-header">
+            <h2>Harita görünümü</h2>
+            <span>Türkiye</span>
+        </div>
+
+        <div id="map"></div>
+
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>

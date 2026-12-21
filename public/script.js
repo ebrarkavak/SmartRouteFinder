@@ -4,7 +4,7 @@ const coordinates = {
     Bursa: [40.1885, 29.0610],
     Eskisehir: [39.7767, 30.5206],
     Izmir: [38.4237, 27.1428],
-    Kocaeli: [40.8533, 29.8815]
+    Kocaeli: [40.7654, 29.9408]
 };
 
 const names = {
@@ -86,7 +86,7 @@ function drawLeafletRoute(path) {
             opacity: 0.95
         }).addTo(leafletMap);
 
-        leafletMap.fitBounds(routePolyline.getBounds(), { padding: [55, 55] });
+        leafletMap.fitBounds(routePolyline.getBounds(), { padding: [90, 90] });
     }
 
     drawLeafletBaseNetwork();
@@ -151,9 +151,9 @@ if (findBtn && resultDiv) {
             drawLeafletRoute(data.path);
 
             const routeText = data.path.map(c => names[c] || c).join(" → ");
-            const distText = algorithm === "dijkstra"
+            const distText = data.distance >= 0
                 ? `<p><strong>Toplam mesafe:</strong> ${data.distance} km</p>`
-                : `<p>Bu algoritma en kısa kilometreyi garanti etmez.</p>`;
+                : "";
 
             resultDiv.innerHTML = `
                 <p><strong>Algoritma:</strong> ${algorithm.toUpperCase()}</p>
@@ -165,3 +165,66 @@ if (findBtn && resultDiv) {
         }
     });
 }
+
+const cityQueryInput = document.getElementById("cityQuery");
+const autocompleteBtn = document.getElementById("autocompleteBtn");
+const binarySearchBtn = document.getElementById("binarySearchBtn");
+const mergeSortBtn = document.getElementById("mergeSortBtn");
+const quickSortBtn = document.getElementById("quickSortBtn");
+const dsOutput = document.getElementById("dsOutput");
+
+function formatCityList(list) {
+    if (!Array.isArray(list) || list.length === 0) return "Eşleşme yok.";
+    return list.map(c => names[c] || c).join(", ");
+}
+
+async function runDsQuery(url, onSuccess) {
+    if (!dsOutput) return;
+    dsOutput.textContent = "Sorgulanıyor...";
+    try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok || data.error) {
+            dsOutput.textContent = data.error || "İşlem başarısız.";
+            return;
+        }
+        onSuccess(data);
+    } catch (err) {
+        dsOutput.textContent = "Hata: " + err.message;
+    }
+}
+
+if (autocompleteBtn && cityQueryInput) {
+    autocompleteBtn.addEventListener("click", () => {
+        const prefix = encodeURIComponent(cityQueryInput.value.trim());
+        runDsQuery(`/api/autocomplete?prefix=${prefix}`, data => {
+            dsOutput.innerHTML = `<strong>Trie:</strong> ${formatCityList(data.matches)}`;
+        });
+    });
+}
+
+if (binarySearchBtn && cityQueryInput) {
+    binarySearchBtn.addEventListener("click", () => {
+        const raw = cityQueryInput.value.trim();
+        if (!raw) {
+            dsOutput.textContent = "Aramak için bir şehir yazın.";
+            return;
+        }
+        const city = encodeURIComponent(raw);
+        runDsQuery(`/api/search?city=${city}`, data => {
+            dsOutput.innerHTML = data.found
+                ? `<strong>Binary Search:</strong> ${names[raw] || raw} bulundu (indeks: ${data.index}).`
+                : `<strong>Binary Search:</strong> "${raw}" bulunamadı.`;
+        });
+    });
+}
+
+async function handleSort(method) {
+    runDsQuery(`/api/sort?method=${encodeURIComponent(method)}`, data => {
+        const label = method === "merge" ? "Merge Sort" : "Quick Sort";
+        dsOutput.innerHTML = `<strong>${label}:</strong> ${formatCityList(data.cities)}`;
+    });
+}
+
+if (mergeSortBtn) mergeSortBtn.addEventListener("click", () => handleSort("merge"));
+if (quickSortBtn) quickSortBtn.addEventListener("click", () => handleSort("quick"));

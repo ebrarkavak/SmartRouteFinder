@@ -1,8 +1,9 @@
-
 #include "Graph.h"
 
 vector<string> Graph::bfs(const string& start,
-                          const string& end) {
+                          const string& end,
+                          int& totalDistance) {
+    totalDistance = -1;
 
     if (adjList.find(start) == adjList.end() ||
         adjList.find(end) == adjList.end()) {
@@ -17,7 +18,6 @@ vector<string> Graph::bfs(const string& start,
     visited[start] = true;
 
     while (!q.empty()) {
-
         string current = q.front();
         q.pop();
 
@@ -26,9 +26,7 @@ vector<string> Graph::bfs(const string& start,
         }
 
         for (const auto& edge : adjList[current]) {
-
             string next = edge.destination;
-
             if (!visited[next]) {
                 visited[next] = true;
                 previous[next] = current;
@@ -50,5 +48,6 @@ vector<string> Graph::bfs(const string& start,
     path.push_back(start);
     reverse(path.begin(), path.end());
 
+    totalDistance = calculatePathDistance(path);
     return path;
 }
